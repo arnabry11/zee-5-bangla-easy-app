@@ -19,9 +19,24 @@ Needs JDK 17+ and the Android SDK (`ANDROID_HOME` set).
 
     ./gradlew :app:assembleDebug
 
-Pushing a tag such as `v1.1` builds a signed APK and publishes it as a release.
-
 To open a different channel, change `CHANNEL` in `MainActivity.kt`.
+
+## Release
+
+Commit and push your changes to `main`, then push a version tag:
+
+    git tag v1.1
+    git push origin v1.1
+
+[`release.yml`](.github/workflows/release.yml) then builds the APK, signs it, checks the signature and publishes `zee-bangla-HD.apk` as a GitHub release.
+
+- **Version:** the name comes from the tag (`v1.1` becomes `1.1`). The version code is the workflow run number plus one, so there is nothing to edit in the code.
+- **Signing key:** read from two repository secrets, `RELEASE_KEYSTORE_BASE64` (the keystore file, base64-encoded) and `RELEASE_KEYSTORE_PASSWORD`. The key alias is `release`.
+- **Back up the key:** GitHub never shows a secret again after it is saved. Without the key, new versions cannot be installed over existing ones.
+- **Changing the key:** also update the certificate fingerprint in `release.yml`, or the signature check fails. Users must uninstall the old app first.
+- **`429 Too Many Requests`:** Maven Central is rate-limiting GitHub's runner. Open the failed run and choose **Re-run failed jobs**.
+
+To build a signed APK locally, create `~/.android/zee-bangla-release.properties` with `storeFile` (full path to the keystore) and `password`, then run `./gradlew :app:assembleRelease`. Without that file the APK is unsigned.
 
 ---
 
