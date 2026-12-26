@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Restore signing key
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          umask 077
+          mkdir -p ~/.android
+          printf '%s' "$KEYSTORE" | base64 -d > ~/.android/zee-bangla-release.jks
+          printf 'storeFile=%s\npassword=%s\n' "$HOME/.android/zee-bangla-release.jks" "$PASSWORD" > ~/.android/zee-bangla-release.properties
+      - name: Build
+        # +1 because v1.0 was published by hand with versionCode 1.
+        run: |
+          ./gradlew :app:assembleRelease --console=plain \
+            -PappVersionName="${GITHUB_REF_NAME#v}" \
+            -PappVersionCode="$((GITHUB_RUN_NUMBER + 1))"
+          cp app/build/outputs/apk/release/app-release.apk zee-bangla-HD.apk
+      - name: Check signing certificate
+        # An APK signed with any other key cannot update the installed app.
+        run: |
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs zee-bangla-HD.apk |
+            grep 194d4d1a1b2de50fb2de128d98652884c396d44952362e5b6113ac18e05ae1d7
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" zee-bangla-HD.apk --verify-tag --generate-notes

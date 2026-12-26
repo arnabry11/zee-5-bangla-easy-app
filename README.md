@@ -15,9 +15,11 @@ Tested on an Android TV 14 emulator with ZEE5 5.93.1.
 
 ## Build
 
-Needs JDK 17+, Gradle 9 and the Android SDK (`ANDROID_HOME` set).
+Needs JDK 17+ and the Android SDK (`ANDROID_HOME` set).
 
-    gradle :app:assembleDebug
+    ./gradlew :app:assembleDebug
+
+Pushing a tag such as `v1.1` builds a signed APK and publishes it as a release.
 
 To open a different channel, change `CHANNEL` in `MainActivity.kt`.
 

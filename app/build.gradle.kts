@@ -14,8 +14,8 @@ android {
         applicationId = "com.zeebangla.launcher"
         minSdk = 23
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 1
+        versionName = findProperty("appVersionName") as String? ?: "1.0"
     }
     signing?.let { props ->
         signingConfigs.create("release") {
